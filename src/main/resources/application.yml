@@ -2,6 +2,11 @@ spring:
   application:
     name: NEEDIT-BE
 
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 20MB
+
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/needit}
     username: ${DB_USERNAME:root}
