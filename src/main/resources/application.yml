@@ -48,3 +48,7 @@ logging:
     org.springframework.web.socket.messaging: INFO
     org.springframework.messaging.simp.stomp: INFO
     com.needitbe.global.security.StompAuthChannelInterceptor: INFO
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
