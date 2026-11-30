@@ -3,42 +3,35 @@ spring:
     name: NEEDIT-BE
 
   datasource:
-    url: jdbc:mysql://localhost:3306/needit
-    username: root
+    url: ${DB_URL:jdbc:mysql://localhost:3306/needit}
+    username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    show-sql: ${JPA_SHOW_SQL:true}
     properties:
       hibernate:
         format_sql: true
     open-in-view: false
 
   kafka:
-
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
 
     producer:
-
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
 
     consumer:
-
       group-id: needit-user-actions-group
-
       auto-offset-reset: earliest
-
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 
 jwt:
   secret: ${JWT_SECRET}
@@ -55,4 +48,3 @@ logging:
     org.springframework.web.socket.messaging: INFO
     org.springframework.messaging.simp.stomp: INFO
     com.needitbe.global.security.StompAuthChannelInterceptor: INFO
-
