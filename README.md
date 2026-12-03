@@ -126,7 +126,7 @@ Producer와 Consumer를 활용하여 핵심 비즈니스 로직과 데이터 수
 - 광고 노출 횟수 제한 설정
 
 <p align="left">
-  <img src="./docs/images/campaign.png" width="70%" alt="광고 캠페인 관리 화면" />
+  <img src="./campaign.jpeg" width="70%" alt="광고 캠페인 관리 화면" />
 </p>
 
 ### 07. 관리자 데이터 분석 대시보드
