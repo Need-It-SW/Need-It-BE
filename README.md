@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./needit_main.png" width="100%" alt="NEED IT 서비스 메인 이미지" />
+  <img src="./needit_main.jpeg" width="100%" alt="NEED IT 서비스 메인 이미지" />
 </p>
 
 # 🌱 NEED IT
