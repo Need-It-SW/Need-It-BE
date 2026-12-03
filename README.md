@@ -142,7 +142,7 @@ Kafka를 통해 수집된 사용자 행동 데이터를 기반으로 서비스 �
 - 통계 데이터 CSV 내보내기
 
 <p align="left">
-  <img src="./docs/images/dashboard.png" width="70%" alt="관리자 데이터 분석 대시보드" />
+  <img src="./dashboard.jpeg" width="70%" alt="관리자 데이터 분석 대시보드" />
 </p>
 
 ### 08. 사용자 신고 및 차단
