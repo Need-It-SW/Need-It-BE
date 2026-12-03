@@ -167,25 +167,27 @@ Nginx와 Let's Encrypt를 활용하여 HTTPS 및 WSS 통신 환경을 구성했�
 
 ```mermaid
 flowchart TD
-    A[User Action] --> B[Kafka Producer]
-
-    subgraph Kafka Broker
-        C[needit-user-actions]
-        C --> P0[Partition 0]
-        C --> P1[Partition 1]
-        C --> P2[Partition 2]
-    end
-
+    A["User Action"] --> B["Kafka Producer"]
     B --> C
 
-    P0 --> D[Kafka Consumer]
+    subgraph K["Kafka Broker"]
+        C["Topic: needit-user-actions"]
+        C --> P0["Partition 0"]
+        C --> P1["Partition 1"]
+        C --> P2["Partition 2"]
+    end
+
+    P0 --> D["Kafka Consumer"]
     P1 --> D
     P2 --> D
 
-    D --> E[Validation and Filtering]
-    E --> F[(MySQL)]
-    F --> G[Personalized Ads]
-    F --> H[Admin Dashboard]
+    D --> E["Validation and Filtering"]
+    E --> F[("MySQL")]
+    F --> G["Personalized Ads"]
+    F --> H["Admin Dashboard"]
+
+    classDef green fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20,stroke-width:2px;
+    class A,B,C,P0,P1,P2,D,E,F,G,H green;
 ```
 
 ## 🚀 CI/CD
@@ -194,11 +196,16 @@ GitHub Actions와 Docker Hub를 활용하여 백엔드 빌드 및 배포 과정�
 
 ```mermaid
 flowchart LR
-    A[Local] --> B[GitHub]
-    B --> C[GitHub Actions]
-    C --> D[Docker Hub]
-    D --> E[AWS EC2]
-    E --> F[Docker Compose]
+    A["Local"] --> B["GitHub"]
+    B --> C["GitHub Actions"]
+    C --> D["Gradle Build"]
+    D --> E["Docker Build"]
+    E --> F["Docker Hub"]
+    F --> G["AWS EC2"]
+    G --> H["Docker Compose"]
+
+    classDef green fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20,stroke-width:2px;
+    class A,B,C,D,E,F,G,H green;
 ```
 
 1. GitHub Main Branch에 코드 반영
