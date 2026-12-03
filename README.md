@@ -95,7 +95,7 @@ Producer와 Consumer를 활용하여 핵심 비즈니스 로직과 데이터 수
 - 관리자 데이터 조회 및 분석
 
 <p align="left">
-  <img src="./docs/images/filter.png" width="70%" alt="사용자 행동 데이터 필터링 화면" />
+  <img src="filter.jpeg" width="70%" alt="사용자 행동 데이터 필터링 화면" />
 </p>
 
 ### 05. 사용자 행동 기반 개인화 광고
