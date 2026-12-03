@@ -237,7 +237,6 @@ flowchart LR
 ## 👨‍💻 개발자
 
 ![BE](https://img.shields.io/badge/BE-남궁강-2E7D32?style=for-the-badge)
-![FE](https://img.shields.io/badge/FE-남궁강-2E7D32?style=for-the-badge)
 
 ## 📂 Repository
 
