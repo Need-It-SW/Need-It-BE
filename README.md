@@ -56,7 +56,7 @@ Spring Boot와 WebSocket(STOMP)을 활용하여 서비스 변경 사항을 실�
 - 사용자 간 채팅방 관리
 
 <p align="left">
-  <img src="./docs/images/chat.png" width="70%" alt="실시간 채팅 화면" />
+  <img src="./chat.jpeg" width="70%" alt="실시간 채팅 화면" />
 </p>
 
 ### 03. Kafka 기반 사용자 행동 데이터 수집
