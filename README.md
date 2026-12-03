@@ -42,7 +42,7 @@ Kafka 기반 실시간 사용자 행동 분석을 통한 개인화 광고 시스
 - 거래 완료 처리
 
 <p align="left">
-  <img src="./docs/images/request.png" width="70%" alt="역나눔 매칭 화면" />
+  <img src="./request.jpeg" width="70%" alt="역나눔 매칭 화면" />
 </p>
 
 ### 02. WebSocket 기반 실시간 서비스
