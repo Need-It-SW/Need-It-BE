@@ -154,7 +154,7 @@ Kafka를 통해 수집된 사용자 행동 데이터를 기반으로 서비스 �
 ## 🏗️ 시스템 아키텍처
 
 <p align="center">
-  <img src="./로그 데이터 수집을 통한 고객 데이터 활용 및 분석_시스템구성도.png" width="100%" alt="NEED IT 시스템 아키텍처" />
+  <img src="./system.jpeg" width="100%" alt="NEED IT 시스템 아키텍처" />
 </p>
 
 React 기반 프론트엔드는 Vercel에 배포하고, 백엔드는 AWS EC2 환경에서 운영합니다.
