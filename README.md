@@ -112,7 +112,7 @@ Producer와 Consumer를 활용하여 핵심 비즈니스 로직과 데이터 수
 - 광고 노출 및 클릭 이벤트 기록
 
 <p align="left">
-  <img src="./docs/images/personalized-ad.png" width="70%" alt="개인화 광고 화면" />
+  <img src="./personalized-ad.jpeg" width="70%" alt="개인화 광고 화면" />
 </p>
 
 ### 06. 광고 캠페인 및 배너 관리
