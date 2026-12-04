@@ -75,14 +75,6 @@ Producer와 Consumer를 활용하여 핵심 비즈니스 로직과 데이터 수
 - 요청글 등록 (REQUEST_CREATE)
 - 관심 등록 (FAVORITE)
 
-#### Kafka 구성
-
-| 항목 | 설정 |
-| --- | --- |
-| Topic | needit-user-actions |
-| Partition | 3 |
-| Consumer Group | needit-user-actions-group |
-| Replication Factor | 1 |
 
 ### 04. 사용자 행동 데이터 검증 및 필터링
 
