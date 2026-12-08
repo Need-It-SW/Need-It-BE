@@ -37,4 +37,12 @@ public interface OfferRepository extends JpaRepository<Offer, Long> {
 
     boolean existsByItemRequestIdAndMemberId(Long requestId, Long memberId);
 
+    List<Offer> findByItemRequestIdAndStatus(
+
+            Long requestId,
+
+            OfferStatus status
+
+    );
+
 }

@@ -3,6 +3,7 @@ package com.needitbe.domain.request.service;
 import com.needitbe.domain.favorite.repository.FavoriteRepository;
 import com.needitbe.domain.member.entity.Member;
 import com.needitbe.domain.member.repository.MemberRepository;
+import com.needitbe.domain.offer.entity.Offer;
 import com.needitbe.domain.offer.entity.OfferStatus;
 import com.needitbe.domain.offer.repository.OfferRepository;
 import com.needitbe.domain.request.dto.RequestCreateRequest;
@@ -350,20 +351,26 @@ public class RequestService {
             throw new CustomException(ErrorCode.REQUEST_NOT_FOUND);
         }
 
-        // 진행 중인 요청에 제안이 있으면 먼저 요청을 마감하도록 안내한다.
-        // 마감된 요청은 제안/채팅/후기를 보존하면서 목록에서 숨긴다.
-        boolean hasOffers = offerRepository.existsByItemRequestId(requestId);
+        // 4. 기존 삭제 정책 유지
+        boolean hasOffers =
+                offerRepository.existsByItemRequestId(requestId);
+
         if (hasOffers && itemRequest.getStatus() != RequestStatus.CLOSED) {
             throw new CustomException(ErrorCode.REQUEST_HAS_OFFERS);
         }
 
+        // 5. 대기 중인 제안 자동 취소
+        cancelPendingOffers(requestId);
+
+        // 6. 게시글 소프트 삭제
         itemRequest.softDelete();
+
         log.info("요청 게시글 소프트 삭제 - requestId: {}", requestId);
     }
 
     // =====================================================
-    // 8. 요청 게시글 마감
-    // =====================================================
+// 8. 요청 게시글 마감
+// =====================================================
     @Transactional
     public RequestResponse closeRequest(
             Long memberId,
@@ -376,31 +383,39 @@ public class RequestService {
                                 new CustomException(ErrorCode.REQUEST_NOT_FOUND)
                         );
 
-        // 작성자 확인
+        // 1. 작성자 확인
         if (!itemRequest.getMember().getId().equals(memberId)) {
             throw new CustomException(ErrorCode.REQUEST_ACCESS_DENIED);
         }
 
-        // 이미 마감된 게시글인지 확인
+        // 2. 삭제된 게시글인지 확인
+        if (itemRequest.isDeleted()) {
+            throw new CustomException(ErrorCode.REQUEST_NOT_FOUND);
+        }
+
+        // 3. 이미 마감된 게시글인지 확인
         if (itemRequest.getStatus() == RequestStatus.CLOSED) {
             throw new CustomException(ErrorCode.REQUEST_ALREADY_CLOSED);
         }
 
-        // 수락된 제안이 있는지 확인
+        // 4. 수락된 제안이 있는지 확인
         boolean hasAcceptedOffer =
                 offerRepository.existsByItemRequestIdAndStatus(
                         requestId,
                         OfferStatus.ACCEPTED
                 );
 
-        // 수락된 제안이 있다면 직접 마감 불가능
+        // 5. 수락된 제안이 있다면 직접 마감 불가능
         if (hasAcceptedOffer) {
             throw new CustomException(
                     ErrorCode.REQUEST_HAS_ACCEPTED_OFFER
             );
         }
 
-        // 요청 게시글 마감
+        // 6. 대기 중인 제안 자동 취소
+        cancelPendingOffers(requestId);
+
+        // 7. 요청 게시글 마감
         itemRequest.close();
 
         return toResponse(itemRequest);
@@ -836,6 +851,26 @@ public class RequestService {
                     e
             );
         }
+    }
+
+    // 대기 중인 제안 자동 취소
+    private void cancelPendingOffers(Long requestId) {
+
+        List<Offer> pendingOffers =
+                offerRepository.findByItemRequestIdAndStatus(
+                        requestId,
+                        OfferStatus.PENDING
+                );
+
+        for (Offer offer : pendingOffers) {
+            offer.cancel();
+        }
+
+        log.info(
+                "대기 중인 제안 자동 취소 - requestId: {}, count: {}",
+                requestId,
+                pendingOffers.size()
+        );
     }
 
 

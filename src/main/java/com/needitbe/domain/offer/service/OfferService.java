@@ -86,16 +86,19 @@ public class OfferService {
             Long requestId,
             OfferCreateRequest request
     ) {
-
-        // 1. 요청 게시글 조회
+// 1. 요청 게시글 조회
         ItemRequest itemRequest =
                 itemRequestRepository.findByIdForUpdate(requestId)
                         .orElseThrow(() ->
                                 new CustomException(ErrorCode.REQUEST_NOT_FOUND)
                         );
 
+// 삭제된 게시글인지 확인
+        if (itemRequest.isDeleted()) {
+            throw new CustomException(ErrorCode.REQUEST_NOT_FOUND);
+        }
 
-        // 2. 자기 게시글인지 확인
+// 2. 자기 게시글인지 확인
         if (itemRequest.getMember().getId().equals(memberId)) {
             throw new CustomException(ErrorCode.OFFER_SELF_NOT_ALLOWED);
         }
@@ -327,6 +330,7 @@ public class OfferService {
 
         // 2. 응답 DTO 변환
         return offers.stream()
+                .filter(this::isVisibleOffer)
                 .map(offer -> {
 
                     // 제안 이미지 목록
@@ -355,6 +359,7 @@ public class OfferService {
                 offerRepository.findByItemRequestMemberIdOrderByCreatedAtDesc(memberId);
 
         return offers.stream()
+                .filter(this::isVisibleOffer)
                 .map(offer -> {
 
                     List<OfferImageResponse> images =
@@ -390,6 +395,11 @@ public class OfferService {
         // 2. 요청 게시글 작성자 확인
         if (!offer.getItemRequest().getMember().getId().equals(memberId)) {
             throw new CustomException(ErrorCode.OFFER_ACCESS_DENIED);
+        }
+
+        // 삭제된 게시글인지 확인
+        if (offer.getItemRequest().isDeleted()) {
+            throw new CustomException(ErrorCode.REQUEST_NOT_FOUND);
         }
         // ==========================================
 // ⭐ 차단 관계 확인
@@ -474,6 +484,12 @@ public class OfferService {
         // 요청 게시글 작성자 확인
         if (!offer.getItemRequest().getMember().getId().equals(memberId)) {
             throw new CustomException(ErrorCode.OFFER_ACCESS_DENIED);
+        }
+
+        // 삭제된 게시글인지 확인
+
+        if (offer.getItemRequest().isDeleted()) {
+            throw new CustomException(ErrorCode.REQUEST_NOT_FOUND);
         }
 
         if (offer.getItemRequest().getStatus() == RequestStatus.CLOSED) {
@@ -630,6 +646,11 @@ public class OfferService {
             throw new CustomException(ErrorCode.OFFER_ACCESS_DENIED);
         }
 
+        // 삭제된 게시글인지 확인
+        if (itemRequest.isDeleted()) {
+            throw new CustomException(ErrorCode.REQUEST_NOT_FOUND);
+        }
+
         // 4. 이미 완료된 거래인지 확인
         if (offer.getStatus() == OfferStatus.COMPLETED) {
             throw new CustomException(ErrorCode.OFFER_ALREADY_COMPLETED);
@@ -648,10 +669,27 @@ public class OfferService {
         // 7. 제안 거래 완료 처리
         offer.complete();
 
-        // 8. 요청 게시글 마감
+        // 8. 나머지 대기 중인 제안 자동 취소
+        List<Offer> pendingOffers =
+                offerRepository.findByItemRequestIdAndStatus(
+                        itemRequest.getId(),
+                        OfferStatus.PENDING
+                );
+
+        for (Offer pendingOffer : pendingOffers) {
+            pendingOffer.cancel();
+        }
+
+        log.info(
+                "거래 완료에 따른 대기 제안 자동 취소 - requestId: {}, count: {}",
+                itemRequest.getId(),
+                pendingOffers.size()
+        );
+
+        // 9. 요청 게시글 마감
         itemRequest.close();
 
-        // 9. DB 저장
+        // 10. DB 저장
         offerRepository.saveAndFlush(offer);
         itemRequestRepository.saveAndFlush(itemRequest);
 
@@ -807,5 +845,18 @@ public class OfferService {
                     }
                 }
         );
+    }
+
+    // 삭제된 게시글의 제안 표시 여부 확인
+    private boolean isVisibleOffer(Offer offer) {
+
+        // 삭제되지 않은 게시글의 제안은 표시
+        if (!offer.getItemRequest().isDeleted()) {
+            return true;
+        }
+
+        // 삭제된 게시글이라도 기존 거래 이력은 유지
+        return offer.getStatus() == OfferStatus.ACCEPTED
+                || offer.getStatus() == OfferStatus.COMPLETED;
     }
 }
