@@ -210,45 +210,6 @@ flowchart LR
 5. AWS EC2에서 최신 이미지 Pull
 6. 백엔드 컨테이너 재배포
 
-⚡ Kafka 부하 테스트 (Load Testing)
-
-Kafka Producer를 통해 사용자 행동 이벤트를 대량으로 발행하고, 이벤트 증가에 따른 처리 성능을 측정했습니다.
-
-테스트 환경
-
-구분	내용
-테스트 도구	Kafka Console Producer
-Kafka Topic	needit-user-actions
-Consumer Group	needit-user-actions-group
-Partition 수	3
-이벤트 종류	SEARCH
-테스트 방식	UUID 기반 대량 이벤트 발행
-
-이벤트 발행량별 처리 성능
-
-이벤트 수	소요 시간	초당 처리량
-1,000건	4.073초	246건/s
-5,000건	17.056초	293건/s
-10,000건	32.897초	304건/s
-50,000건	163.970초	305건/s
-
-테스트 결과 분석
-
-* 1,000건부터 50,000건까지 단계적으로 이벤트 발행량을 증가시키며 성능을 측정했습니다.
-* 10,000건 이상부터 초당 약 300건의 처리 속도를 유지했습니다.
-* 50,000건 테스트에서 약 305건/s의 발행 처리 속도를 기록했습니다.
-* 이벤트 발행량이 증가해도 처리 속도가 일정 수준으로 유지되는 것을 확인했습니다.
-
-Consumer 처리 상태 확인
-
-50,000건 테스트 이후 Kafka Consumer Group의 Partition별 Offset과 Lag을 확인했습니다.
-
-Partition	Current Offset	Log End Offset	Consumer Lag
-Partition 0	21,471	21,471	0
-Partition 1	21,142	21,142	0
-Partition 2	24,065	24,065	0
-
-모든 Partition에서 Consumer Lag 0을 확인하여 조회 시점에 미처리 메시지가 남아 있지 않음을 검증했습니다.
 
 
 ## 🛠 기술 스택
