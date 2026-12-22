@@ -2,10 +2,9 @@
   <img src="./needit_main.jpeg" width="100%" alt="NEED IT 서비스 메인 이미지" />
 </p>
 
+
+
 # 🌱 NEED IT
-
-
-
 
 > **필요한 물건을 요청하고, 이웃과 나누다.**
 >
@@ -210,6 +209,130 @@ flowchart LR
 5. AWS EC2에서 최신 이미지 Pull
 6. 백엔드 컨테이너 재배포
 
+## ⚡ Kafka 부하 테스트
+
+
+Kafka Producer를 통해 사용자 행동 이벤트를 대량으로 발행하고, 이벤트 증가에 따른 처리 성능을 측정했습니다.
+
+01. 테스트 환경
+
+<table>
+  <thead>
+    <tr>
+      <th>구분</th>
+      <th>내용</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>테스트 도구</td><td>Kafka Console Producer</td></tr>
+    <tr><td>Kafka Topic</td><td><code>needit-user-actions</code></td></tr>
+    <tr><td>Consumer Group</td><td><code>needit-user-actions-group</code></td></tr>
+    <tr><td>Partition 수</td><td>3개</td></tr>
+    <tr><td>이벤트 종류</td><td>SEARCH</td></tr>
+    <tr><td>테스트 방식</td><td>UUID 기반 대량 이벤트 발행</td></tr>
+  </tbody>
+</table>
+
+02. 이벤트 발행량별 처리 성능
+
+<table>
+  <thead>
+    <tr>
+      <th align="center">이벤트 수</th>
+      <th align="center">소요 시간</th>
+      <th align="center">초당 처리량</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td align="center">1,000건</td><td align="center">4.073초</td><td align="center">약 246건/s</td></tr>
+    <tr><td align="center">5,000건</td><td align="center">17.056초</td><td align="center">약 293건/s</td></tr>
+    <tr><td align="center">10,000건</td><td align="center">32.897초</td><td align="center">약 304건/s</td></tr>
+    <tr><td align="center">50,000건</td><td align="center">163.970초</td><td align="center">약 305건/s</td></tr>
+  </tbody>
+</table>
+
+03. 테스트 결과
+
+* 이벤트 발행량을 1,000건부터 50,000건까지 단계적으로 증가시키며 성능을 측정했습니다.
+* 10,000건 이상부터 초당 약 300건의 발행 처리 속도를 기록했습니다.
+* 50,000건 테스트에서 약 305건/s의 발행 처리 속도를 확인했습니다.
+
+04. Consumer 처리 상태 확인
+
+50,000건 테스트 이후 Kafka Consumer Group의 Partition별 Offset과 Lag을 확인했습니다.
+
+<table>
+  <thead>
+    <tr>
+      <th align="center">Partition</th>
+      <th align="center">Current Offset</th>
+      <th align="center">Log End Offset</th>
+      <th align="center">Consumer Lag</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td align="center">0</td><td align="center">21,471</td><td align="center">21,471</td><td align="center">0</td></tr>
+    <tr><td align="center">1</td><td align="center">21,142</td><td align="center">21,142</td><td align="center">0</td></tr>
+    <tr><td align="center">2</td><td align="center">24,065</td><td align="center">24,065</td><td align="center">0</td></tr>
+  </tbody>
+</table>
+
+모든 Partition에서 Consumer Lag 0을 확인하여 조회 시점에 미처리 메시지가 남아 있지 않음을 검증했습니다.
+
+API 테스트 시나리오
+
+<table>
+  <thead>
+    <tr>
+      <th align="center">테스트 API</th>
+      <th align="center">검증 항목</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center">로그인 API</td>
+      <td align="center">로그인 성공</td>
+    </tr>
+    <tr>
+      <td align="center">게시글 조회 API</td>
+      <td align="center">게시글 조회 성공</td>
+    </tr>
+    <tr>
+      <td align="center">인기 검색어 API</td>
+      <td align="center">인기 검색어 조회 성공</td>
+    </tr>
+    <tr>
+      <td align="center">광고 조회 API</td>
+      <td align="center">광고 조회 성공</td>
+    </tr>
+  </tbody>
+</table>
+
+03. 부하 테스트 결과
+
+<table>
+  <thead>
+    <tr>
+      <th>측정 항목</th>
+      <th>측정 결과</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>최대 가상 사용자 (VUs)</td><td>50명</td></tr>
+    <tr><td>총 HTTP 요청 수</td><td>5,716건</td></tr>
+    <tr><td>초당 요청 수 (RPS)</td><td>31.67건/s</td></tr>
+    <tr><td>평균 응답 시간</td><td>16.56ms</td></tr>
+    <tr><td>중앙값 응답 시간 (Median)</td><td>18.13ms</td></tr>
+    <tr><td>최소 응답 시간</td><td>1.27ms</td></tr>
+    <tr><td>최대 응답 시간</td><td>234.27ms</td></tr>
+    <tr><td>P90 응답 시간</td><td>27.24ms</td></tr>
+    <tr><td>P95 응답 시간</td><td>29.35ms</td></tr>
+    <tr><td>HTTP 요청 실패율</td><td>0%</td></tr>
+    <tr><td>Check 성공률</td><td>100% (5,716 / 5,716)</td></tr>
+  </tbody>
+</table>
+
+
 
 
 ## 🛠 기술 스택
@@ -244,3 +367,5 @@ flowchart LR
 ---
 
 ### 🌱 NEED IT | 필요한 물건과 나눔의 가치를 연결하다.
+
+
